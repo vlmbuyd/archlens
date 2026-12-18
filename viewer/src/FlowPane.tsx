@@ -25,6 +25,7 @@ export interface PaneProps {
   onToggle?(id: string): void;
   empty?: string;
   direction: 'RIGHT' | 'DOWN';
+  fresh?: Set<string>;
 }
 
 function Pane(props: PaneProps) {
@@ -140,7 +141,7 @@ function Pane(props: PaneProps) {
       .map((n) => {
         const p = placed.nodes.get(n.id)!;
         const isOpen = n.container === 'open';
-        const data: NodeData = { vis: n, dim: !!near && !near.has(n.id) && !isOpen, selected: selected === n.id, onToggle: n.container && onToggle ? toggle : undefined };
+        const data: NodeData = { vis: n, dim: !!near && !near.has(n.id) && !isOpen, selected: selected === n.id, fresh: !!props.fresh?.has(n.id) && !isOpen, onToggle: n.container && onToggle ? toggle : undefined };
         return {
           id: n.id,
           type: n.container ? 'box' : 'leaf',
@@ -156,7 +157,7 @@ function Pane(props: PaneProps) {
         } satisfies Node;
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placed, vis.nodes, near, selected]);
+  }, [placed, vis.nodes, near, selected, props.fresh]);
 
   const edges: Edge[] = useMemo(() => {
     if (!placed) return [];

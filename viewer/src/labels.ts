@@ -13,6 +13,8 @@ export const KIND_LABEL: Record<NodeKind, string> = {
   workflow: '워크플로',
   job: '잡',
   resource: '리소스',
+  system: '구성 요소',
+  store: '데이터 저장소',
 };
 
 export const EDGE_LABEL: Record<EdgeKind, [string, string]> = {
@@ -29,7 +31,23 @@ export const EDGE_LABEL: Record<EdgeKind, [string, string]> = {
   references: ['가리키는 것', '가리키는 곳'],
 };
 
-export const LAYER_LABEL: Record<Layer, string> = { code: '코드', api: 'API', infra: '인프라' };
+export const LAYER_LABEL: Record<Layer, string> = { arch: '아키텍처', code: '코드', api: 'API', infra: '인프라' };
+
+export const ROLE_LABEL: Record<string, string> = {
+  web: '웹 앱',
+  desktop: '데스크톱 앱',
+  mobile: '모바일 앱',
+  server: '서버',
+  service: '서비스',
+  app: '앱',
+  tool: '도구',
+  library: '공유 코드',
+  store: '데이터',
+  external: '외부 서비스',
+  ci: 'CI',
+  deploy: '배포 대상',
+  cloud: '클라우드',
+};
 
 export const DIFF_LABEL: Record<DiffStatus, string> = { added: '추가', removed: '삭제', changed: '변경', unchanged: '' };
 

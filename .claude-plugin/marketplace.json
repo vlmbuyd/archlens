@@ -1,0 +1,14 @@
+{
+  "name": "archlens",
+  "description": "코드 설계를 그려 주는 archlens 플러그인",
+  "owner": {
+    "name": "vlmbuyd"
+  },
+  "plugins": [
+    {
+      "name": "archlens",
+      "source": "./",
+      "description": "소스 코드에서 전체 아키텍처와 상세 설계도를 그리고, main 대비 바뀐 설계를 실시간으로 보여 줍니다."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
  * 설계 모델. CLI가 만들고 뷰어가 그립니다.
  * 노드 ID는 버전 사이에서 바뀌지 않아야 diff가 같은 노드를 알아봅니다.
  */
-export type Layer = 'code' | 'api' | 'infra';
+export type Layer = 'arch' | 'code' | 'api' | 'infra';
 
 export type NodeKind =
   | 'dir' // 코드 폴더
@@ -15,7 +15,9 @@ export type NodeKind =
   | 'container' // compose 서비스
   | 'workflow' // GitHub Actions 워크플로
   | 'job' // 워크플로 안의 잡
-  | 'resource'; // Terraform 리소스, 모듈
+  | 'resource' // Terraform 리소스, 모듈
+  | 'system' // 아키텍처의 앱, 서버, 공유 코드 단위
+  | 'store'; // 아키텍처의 데이터 저장소
 
 export type EdgeKind =
   | 'import' // 코드가 코드를 가져다 씀
@@ -75,6 +77,7 @@ export interface DiffSummary {
   links: { added: string[]; removed: string[] };
   unmatchedCalls: { added: string[] };
   infra: { added: string[]; removed: string[]; changed: string[] };
+  arch: { added: string[]; removed: string[]; changed: string[]; links: { added: string[]; removed: string[] } };
   imports: { added: string[]; removed: string[] };
 }
 

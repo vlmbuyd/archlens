@@ -3,7 +3,7 @@ import { memo } from 'react';
 import type { VisNode } from './graph';
 import { DIFF_LABEL, KIND_LABEL, badgeOf, leafLabel } from './labels';
 
-export type NodeData = { vis: VisNode; dim: boolean; selected: boolean; onToggle?: (id: string) => void };
+export type NodeData = { vis: VisNode; dim: boolean; selected: boolean; fresh?: boolean; onToggle?: (id: string) => void };
 
 const handles = (
   <>
@@ -13,13 +13,13 @@ const handles = (
 );
 
 export const LeafNode = memo(({ data }: NodeProps) => {
-  const { vis, dim, selected } = data as unknown as NodeData;
+  const { vis, dim, selected, fresh } = data as unknown as NodeData;
   const n = vis.node;
   const badge = badgeOf(vis);
   const label = leafLabel(vis);
   return (
     <div
-      className={`bp-leaf layer-${n.layer} diff-${n.diff ?? 'unchanged'} ${dim ? 'dim' : ''} ${selected ? 'selected' : ''} ${vis.context ? 'context' : ''} ${n.tags?.includes('unmatched') ? 'unmatched' : ''}`}
+      className={`bp-leaf layer-${n.layer} diff-${n.diff ?? 'unchanged'} ${dim ? 'dim' : ''} ${selected ? 'selected' : ''} ${vis.context ? 'context' : ''} ${n.tags?.includes('unmatched') ? 'unmatched' : ''} ${fresh ? 'fresh' : ''}`}
       title={n.path ?? n.label}
     >
       {handles}
@@ -34,7 +34,7 @@ export const LeafNode = memo(({ data }: NodeProps) => {
 });
 
 export const BoxNode = memo(({ data }: NodeProps) => {
-  const { vis, dim, selected, onToggle } = data as unknown as NodeData;
+  const { vis, dim, selected, onToggle, fresh } = data as unknown as NodeData;
   const n = vis.node;
   const c = vis.counts;
   const open = vis.container === 'open';
@@ -46,7 +46,7 @@ export const BoxNode = memo(({ data }: NodeProps) => {
     </span>
   );
   return (
-    <div className={`bp-box layer-${n.layer} kind-${n.kind} ${open ? 'open' : 'closed'} diff-${n.diff ?? 'unchanged'} ${dim ? 'dim' : ''} ${selected ? 'selected' : ''}`}>
+    <div className={`bp-box layer-${n.layer} kind-${n.kind} ${open ? 'open' : 'closed'} diff-${n.diff ?? 'unchanged'} ${dim ? 'dim' : ''} ${selected ? 'selected' : ''} ${fresh ? 'fresh' : ''}`}>
       {handles}
       <div
         className="bp-box-head"

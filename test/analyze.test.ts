@@ -69,3 +69,22 @@ describe('인프라 레이어', () => {
     expect(has('references', 'infra:tf:infra:module.network', 'infra:tf:infra/network')).toBe(true);
   });
 });
+
+describe('아키텍처 레이어', () => {
+  const arch = model.nodes.filter((n) => n.layer === 'arch');
+  const role = (id: string) => arch.find((n) => n.id === id)?.meta?.role;
+  it('package.json 과 빌드 파일에서 앱과 서버를 나눕니다', () => {
+    expect(role('arch:app:frontend')).toBe('web');
+    expect(role('arch:app:backend')).toBe('server');
+    expect(role('arch:app:api-node')).toBe('server');
+    expect(arch.find((n) => n.id === 'arch:app:backend')?.meta?.tech).toContain('Spring Boot');
+  });
+  it('데이터 저장소와 외부 서비스, CI, 클라우드를 찾습니다', () => {
+    const roles = new Set(arch.map((n) => n.meta?.role));
+    for (const r of ['store', 'external', 'ci', 'cloud']) expect(roles.has(r)).toBe(true);
+    expect(arch.some((n) => n.label === 'MySQL')).toBe(true);
+  });
+  it('프론트에서 백엔드로 가는 API 연결을 묶어 줍니다', () => {
+    expect(has('calls', 'arch:app:frontend', 'arch:app:backend')).toBe(true);
+  });
+});

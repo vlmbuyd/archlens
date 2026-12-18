@@ -1,10 +1,11 @@
 import type { DEdge, DNode, Model } from '../../src/shared/model';
-import { DIFF_LABEL, EDGE_LABEL, KIND_LABEL, LAYER_LABEL } from './labels';
+import { DIFF_LABEL, EDGE_LABEL, KIND_LABEL, LAYER_LABEL, ROLE_LABEL } from './labels';
 
 interface Props {
   model: Model;
   selected?: DNode;
   onReveal(id: string): void;
+  onOpenDetail(id: string): void;
   onClose(): void;
 }
 
@@ -17,13 +18,16 @@ function editorLink(model: Model, n: DNode) {
 function Rel({ model, edges, dir, onReveal }: { model: Model; edges: DEdge[]; dir: 'out' | 'in'; onReveal(id: string): void }) {
   const byId = new Map(model.nodes.map((n) => [n.id, n]));
   const groups = new Map<string, DEdge[]>();
-  for (const e of edges) groups.set(e.kind, [...(groups.get(e.kind) ?? []), e]);
+  for (const e of edges) {
+    const k = e.layer === 'arch' ? 'arch' : e.kind;
+    groups.set(k, [...(groups.get(k) ?? []), e]);
+  }
   return (
     <>
       {[...groups].map(([kind, list]) => (
         <div className="bp-rel" key={kind}>
           <div className="bp-rel-title">
-            {EDGE_LABEL[kind as DEdge['kind']][dir === 'out' ? 0 : 1]} <span className="muted">{list.length}</span>
+            {list[0].layer === 'arch' ? (dir === 'out' ? '이 구성 요소가 쓰는 것' : '이 구성 요소를 쓰는 곳') : EDGE_LABEL[kind as DEdge['kind']][dir === 'out' ? 0 : 1]} <span className="muted">{list.length}</span>
           </div>
           <ul>
             {list.slice(0, 60).map((e) => {
@@ -47,7 +51,7 @@ function Rel({ model, edges, dir, onReveal }: { model: Model; edges: DEdge[]; di
   );
 }
 
-function Details({ model, n, onReveal }: { model: Model; n: DNode; onReveal(id: string): void }) {
+function Details({ model, n, onReveal, onOpenDetail }: { model: Model; n: DNode; onReveal(id: string): void; onOpenDetail(id: string): void }) {
   const out = model.edges.filter((e) => e.source === n.id);
   const inc = model.edges.filter((e) => e.target === n.id);
   const link = editorLink(model, n);
@@ -71,11 +75,17 @@ function Details({ model, n, onReveal }: { model: Model; n: DNode; onReveal(id: 
   if (n.kind === 'job' && (meta.steps as string[])?.length) rows.push(['단계', (meta.steps as string[]).join('\n')]);
   if (n.kind === 'workflow' && (meta.triggers as string[])?.length) rows.push(['언제', (meta.triggers as string[]).join(', ')]);
   if (n.kind === 'resource') rows.push(['종류', String(meta.type ?? '')]);
+  const isArch = n.layer === 'arch';
+  if (isArch) {
+    if ((meta.tech as string[])?.length) rows.push(['기술', (meta.tech as string[]).join(', ')]);
+    if (meta.root) rows.push(['위치', meta.root === '.' ? '저장소 전체' : `${meta.root}/`]);
+    if (meta.files) rows.push(['파일', `${meta.files}개`]);
+  }
   return (
     <div className="bp-details">
       <div className="bp-chips">
         <span className={`bp-chip layer-${n.layer}`}>{LAYER_LABEL[n.layer]}</span>
-        <span className="bp-chip">{KIND_LABEL[n.kind]}</span>
+        <span className="bp-chip">{isArch ? ROLE_LABEL[String(meta.role)] ?? KIND_LABEL[n.kind] : KIND_LABEL[n.kind]}</span>
         {n.diff && n.diff !== 'unchanged' && <span className={`bp-diff-tag ${n.diff}`}>{DIFF_LABEL[n.diff]}</span>}
         {n.tags?.filter((t) => t !== 'external').map((t) => <span className="bp-chip" key={t}>{t}</span>)}
       </div>
@@ -85,7 +95,12 @@ function Details({ model, n, onReveal }: { model: Model; n: DNode; onReveal(id: 
           {link ? <a href={link}>{n.path}{n.line ? `:${n.line}` : ''}</a> : n.path}
         </div>
       )}
-      {n.detail && <p className="muted">{n.detail}</p>}
+      {n.detail && !(isArch && n.detail === ROLE_LABEL[String(meta.role)]) && <p className="muted">{n.detail}</p>}
+      {isArch && (meta.root || n.path) && (
+        <button className="bp-btn primary" onClick={() => onOpenDetail(n.id)}>
+          상세 설계도에서 보기
+        </button>
+      )}
       {rows.length > 0 && (
         <dl className="bp-meta">
           {rows.map(([k, v]) => (
@@ -142,20 +157,24 @@ function Summary({ model, onReveal }: { model: Model; onReveal(id: string): void
   const byId = new Map(model.nodes.map((n) => [n.id, n]));
   const linkItems = (diff: 'added' | 'removed') =>
     model.edges
-      .filter((e) => e.kind === 'calls' && e.diff === diff)
+      .filter((e) => e.kind === 'calls' && e.layer === 'api' && e.diff === diff)
       .map((e) => ({ id: e.target, text: `${byId.get(e.source)?.path ?? e.source} → ${byId.get(e.target)?.label ?? e.target}` }));
+  const archLinks = (diff: 'added' | 'removed') =>
+    model.edges
+      .filter((e) => e.layer === 'arch' && e.diff === diff)
+      .map((e) => ({ id: e.source, text: `${byId.get(e.source)?.label ?? e.source} → ${byId.get(e.target)?.label ?? e.target}` }));
   const indeg = new Map<string, number>();
-  for (const e of model.edges) if (e.kind === 'import' && byId.get(e.target)?.kind === 'file') indeg.set(e.target, (indeg.get(e.target) ?? 0) + 1);
+  for (const e of model.edges) if (e.kind === 'import' && e.layer === 'code' && byId.get(e.target)?.kind === 'file') indeg.set(e.target, (indeg.get(e.target) ?? 0) + 1);
   const hubs = [...indeg].sort((a, b) => b[1] - a[1]).slice(0, 8);
   const changedCount = d ? d.summary.nodes.added + d.summary.nodes.removed + d.summary.nodes.changed + d.summary.edges.added + d.summary.edges.removed : 0;
   return (
     <div className="bp-details">
       <h2>{model.name}</h2>
       <div className="bp-stats">
+        <div><b>{s.arch ?? 0}</b>구성 요소</div>
         <div><b>{s.files}</b>파일</div>
         <div><b>{s.imports}</b>import</div>
         <div><b>{s.endpoints}</b>API</div>
-        <div><b>{s.apiCalls}</b>API 호출</div>
         <div><b>{s.infra}</b>인프라</div>
       </div>
       {d && (
@@ -164,6 +183,11 @@ function Summary({ model, onReveal }: { model: Model; onReveal(id: string): void
             <b>{d.base.label}</b> 대비 <b>{d.head.label}</b>
             {!changedCount && <><br />바뀐 설계가 없습니다.</>}
           </p>
+          <Section title="새 구성 요소" sign="added" items={pick((n) => n.layer === 'arch' && n.diff === 'added')} onReveal={onReveal} />
+          <Section title="사라진 구성 요소" sign="removed" items={pick((n) => n.layer === 'arch' && n.diff === 'removed')} onReveal={onReveal} />
+          <Section title="안쪽이 바뀐 구성 요소" sign="changed" items={pick((n) => n.layer === 'arch' && n.diff === 'changed')} onReveal={onReveal} />
+          <Section title="새 연결" sign="added" items={archLinks('added')} onReveal={onReveal} />
+          <Section title="끊긴 연결" sign="removed" items={archLinks('removed')} onReveal={onReveal} />
           <Section title="새로 생긴 API" sign="added" items={pick((n) => n.kind === 'endpoint' && n.diff === 'added' && !n.tags?.includes('unmatched'))} onReveal={onReveal} />
           <Section title="사라진 API" sign="removed" items={pick((n) => n.kind === 'endpoint' && n.diff === 'removed' && !n.tags?.includes('unmatched'))} onReveal={onReveal} />
           <Section title="처리 코드가 바뀐 API" sign="changed" items={pick((n) => n.kind === 'endpoint' && n.diff === 'changed')} onReveal={onReveal} />
@@ -191,13 +215,13 @@ function Summary({ model, onReveal }: { model: Model; onReveal(id: string): void
   );
 }
 
-export function Sidebar({ model, selected, onReveal, onClose }: Props) {
+export function Sidebar({ model, selected, onReveal, onOpenDetail, onClose }: Props) {
   return (
     <aside className="bp-side">
       {selected ? (
         <>
-          <button className="bp-back" onClick={onClose}>← 변경 요약</button>
-          <Details model={model} n={selected} onReveal={onReveal} />
+          <button className="bp-back" onClick={onClose}>← 요약</button>
+          <Details model={model} n={selected} onReveal={onReveal} onOpenDetail={onOpenDetail} />
         </>
       ) : (
         <Summary model={model} onReveal={onReveal} />

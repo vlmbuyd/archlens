@@ -1,7 +1,7 @@
 {
   "name": "archlens",
-  "version": "0.1.0",
-  "description": "저장소를 읽어 코드, API, 인프라 설계도를 그리고 변경 사항을 함께 보여 주는 도구",
+  "version": "0.2.0",
+  "description": "소스 코드에서 아키텍처와 상세 설계도를 그리고, 바뀐 설계를 실시간으로 보여 주는 도구",
   "type": "module",
   "license": "MIT",
   "bin": {
@@ -9,7 +9,8 @@
   },
   "files": [
     "dist",
-    "skill"
+    "skills",
+    ".claude-plugin"
   ],
   "engines": {
     "node": ">=20"

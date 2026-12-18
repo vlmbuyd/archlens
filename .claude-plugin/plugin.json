@@ -1,0 +1,10 @@
+{
+  "name": "archlens",
+  "version": "0.2.0",
+  "description": "소스 코드에서 전체 아키텍처와 상세 설계도를 그리고, main 대비 바뀐 설계를 실시간으로 보여 줍니다.",
+  "author": { "name": "vlmbuyd" },
+  "homepage": "https://github.com/vlmbuyd/archlens",
+  "repository": "https://github.com/vlmbuyd/archlens",
+  "license": "MIT",
+  "keywords": ["architecture", "diagram", "diff", "visualization"]
+}

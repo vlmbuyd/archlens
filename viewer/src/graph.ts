@@ -86,7 +86,7 @@ export function buildTree(model: Model, f: Filters): Tree {
     });
   order(roots);
   for (const ch of children.values()) order(ch);
-  const layerRank: Record<Layer, number> = { code: 0, api: 1, infra: 2 };
+  const layerRank: Record<Layer, number> = { arch: 3, code: 0, api: 1, infra: 2 };
   roots.sort((a, b) => layerRank[byId.get(a)!.layer] - layerRank[byId.get(b)!.layer]);
 
   const counts = new Map<string, { leaves: number; added: number; removed: number; changed: number }>();

@@ -22,11 +22,11 @@ export function exportHtml(model: Model): string {
 }
 
 const CANVAS_COLOR: Record<string, string> = { added: '4', removed: '1', changed: '3' };
-const LAYER_COLOR: Record<string, string | undefined> = { code: undefined, api: '6', infra: '2' };
+const LAYER_COLOR: Record<string, string | undefined> = { arch: '5', code: undefined, api: '6', infra: '2' };
 
 /** atlas, Obsidian 에서 여는 JSON Canvas. 처음 화면에 보이는 정도로 펼쳐 그립니다 */
 export async function exportCanvas(model: Model, budget = 80): Promise<string> {
-  const tree = buildTree(model, { layers: { code: true, api: true, infra: true }, showAux: false, showPackages: false });
+  const tree = buildTree(model, { layers: { arch: false, code: true, api: true, infra: true }, showAux: false, showPackages: false });
   const vis = fullView(tree, defaultExpanded(tree, budget));
   const placed = await layout(vis.nodes, vis.edges);
   const byId = new Map(vis.nodes.map((n) => [n.id, n]));

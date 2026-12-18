@@ -56,7 +56,7 @@ function buildOpts(root: string, flags: Record<string, string | boolean>): Build
 }
 
 function installSkill(project: boolean) {
-  const src = join(packageRoot(), 'skill', 'archlens');
+  const src = join(packageRoot(), 'skills', 'archlens');
   const dest = project ? resolve('.claude/skills/archlens') : join(homedir(), '.claude', 'skills', 'archlens');
   mkdirSync(dirname(dest), { recursive: true });
   cpSync(src, dest, { recursive: true });

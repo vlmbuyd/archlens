@@ -5,6 +5,7 @@ import { pythonRoutes, springRoutes } from './analyzers/api-server';
 import { analyzeJsImports, createResolver } from './analyzers/code-js';
 import { analyzeJvm, analyzePython } from './analyzers/code-jvm-py';
 import { analyzeInfra } from './analyzers/infra';
+import { analyzeArch } from './analyzers/arch';
 import { isCodeFile, isConfigFile, isTestFile } from './analyzers/lang';
 import type { Snapshot } from './scan';
 import { sha1 } from './shared/fsutil';
@@ -18,7 +19,7 @@ export interface AnalyzeOptions {
 }
 
 export function analyzeSnapshot(snap: Snapshot, opts: AnalyzeOptions): Model {
-  const layers = new Set<Layer>(opts.layers ?? ['code', 'api', 'infra']);
+  const layers = new Set<Layer>(opts.layers ?? ['arch', 'code', 'api', 'infra']);
   const b = new GraphBuilder();
   const codeFiles = new Set(snap.files.filter((f) => isCodeFile(f) && !/\.min\.(js|mjs)$/.test(f)));
 
@@ -58,7 +59,8 @@ export function analyzeSnapshot(snap: Snapshot, opts: AnalyzeOptions): Model {
     routes.push(...springRoutes(snap, prod), ...pythonRoutes(snap, prod));
     apiStats = linkApi(b, js.calls, routes);
   }
-  if (layers.has('infra')) analyzeInfra(snap, b);
+  if (layers.has('infra') || layers.has('arch')) analyzeInfra(snap, b);
+  if (layers.has('arch')) analyzeArch(snap, b, opts.name);
 
   const nodes = [...b.nodes.values()];
   const edges = [...b.edges.values()].filter((e) => b.nodes.has(e.source) && b.nodes.has(e.target));
@@ -77,6 +79,7 @@ export function analyzeSnapshot(snap: Snapshot, opts: AnalyzeOptions): Model {
       apiCalls: apiStats.calls,
       unmatchedCalls: apiStats.unmatched,
       infra: nodes.filter((n) => n.layer === 'infra' && n.kind !== 'group').length,
+      arch: nodes.filter((n) => n.layer === 'arch').length,
     },
   };
 }
