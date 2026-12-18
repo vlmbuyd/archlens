@@ -29,6 +29,8 @@
   --edge-infra: #fb923c;
   --mini: #3a3c45;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.25);
+  --brand-mix: 62%;
+  --brand-light-mix: 100%;
   color-scheme: dark;
 }
 :root[data-theme='light'] {
@@ -59,6 +61,8 @@
   --edge-infra: #f97316;
   --mini: #d4d5da;
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.06);
+  --brand-mix: 100%;
+  --brand-light-mix: 72%;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -320,3 +324,131 @@ button { font: inherit; color: inherit; }
 .bp-diff-head { margin: 16px 0 0; line-height: 1.6; color: var(--muted); }
 .bp-diff-head b { color: var(--text); }
 @media (max-width: 1100px) { .bp-main { grid-template-columns: 1fr; } .bp-side { display: none; } .bp-top { grid-template-columns: auto 1fr; } .bp-tools { grid-column: 1 / -1; } }
+
+/* 아이콘과 로고 */
+.ar-head { justify-content: flex-start; gap: 10px; }
+.ar-titles { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.ar-icon { --tint: var(--accent, var(--code)); position: relative; flex: none; display: grid; place-items: center; border-radius: 10px; color: var(--tint); background: color-mix(in srgb, var(--tint) 14%, var(--raise)); border: 1px solid color-mix(in srgb, var(--tint) 30%, var(--line)); }
+.ar-icon.has-brand { background: color-mix(in srgb, var(--tint) 12%, var(--panel)); }
+.ar-icon-kind { position: absolute; right: -5px; bottom: -5px; width: 17px; height: 17px; border-radius: 6px; display: grid; place-items: center; background: var(--raise); border: 1px solid var(--line); color: var(--muted); }
+.ar-card.role-store .ar-icon:not(.has-brand) { --tint: var(--data); }
+.ar-card.role-external .ar-icon:not(.has-brand) { --tint: var(--ext); }
+.ar-card.role-ci .ar-icon:not(.has-brand), .ar-card.role-deploy .ar-icon:not(.has-brand), .ar-card.role-cloud .ar-icon:not(.has-brand) { --tint: var(--infra); }
+.ar-card.role-server .ar-icon:not(.has-brand), .ar-card.role-service .ar-icon:not(.has-brand) { --tint: var(--api); }
+.ar-card.role-library .ar-icon:not(.has-brand) { --tint: var(--muted); }
+.ar-card.small { padding: 10px 12px; justify-content: center; }
+.ar-card.small .ar-name { font-size: 13.5px; }
+.ar-card.small .ar-role { font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ar-card.big { padding: 13px 14px; }
+.ar-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.ar-tech .ar-chip { padding: 2px 8px; }
+.ar-tech.wrap { flex-wrap: wrap; margin: 10px 0 2px; }
+
+/* 안으로 들어간 화면 */
+.dr-col { width: 100%; height: 100%; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 50%, transparent); }
+.dr-card { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 7px; padding: 11px 13px; background: var(--raise); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); cursor: pointer; position: relative; overflow: hidden; transition: opacity .15s, border-color .15s; --accent: var(--code); }
+.dr-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.dr-card.role-server, .dr-card.role-service, .dr-card.role-app { --accent: var(--api); }
+.dr-card.role-store { --accent: var(--data); }
+.dr-card.role-external { --accent: var(--ext); border-style: dashed; }
+.dr-card.role-ci, .dr-card.role-deploy, .dr-card.role-cloud { --accent: var(--infra); }
+.dr-card.role-library { --accent: var(--muted); }
+.dr-card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.dr-card.can-open:hover .dr-open { color: var(--text); }
+.dr-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.dr-head .ar-name { font-size: 14px; }
+.dr-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr-sub.mono { font-family: var(--mono); font-size: 10.5px; }
+.dr-glyph { --tint: var(--accent); }
+.dr-text { margin: 0; font-size: 12.5px; line-height: 1.5; color: color-mix(in srgb, var(--text) 82%, var(--muted)); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.dr-card.big { padding: 16px 18px; border-width: 1.5px; border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 6%, var(--raise)); }
+.dr-card.big .ar-name { font-size: 18px; }
+.dr-card.big .dr-text { font-size: 13px; }
+.dr-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+.dr-chips span { font-size: 11px; padding: 1px 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 12%, var(--soft)); color: color-mix(in srgb, var(--accent) 70%, var(--text)); }
+.dr-open { position: absolute; right: 10px; top: 9px; font-size: 18px; line-height: 1; color: var(--muted); }
+.dr-card .bp-diff-tag { margin-right: 14px; }
+.dr-fields { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.dr-fields li, .sd-fields li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.dr-fields b, .sd-fields b { font-family: var(--mono); font-weight: 500; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-fields span, .sd-fields span { color: var(--muted); font-size: 11.5px; }
+.dr-fields em, .sd-fields em { grid-column: 1 / -1; font-style: normal; font-size: 11px; color: color-mix(in srgb, var(--data) 75%, var(--text)); }
+.dr-card.diff-added { border-color: var(--added); background: color-mix(in srgb, var(--added-soft) 70%, var(--raise)); }
+.dr-card.diff-changed { border-color: color-mix(in srgb, var(--changed) 70%, var(--line)); }
+.dr-card.diff-removed { border: 1px dashed var(--removed); background: var(--removed-soft); }
+.dr-card.selected { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent), var(--shadow); }
+.dr-card.dim { opacity: .3; }
+
+.bp-crumbs { position: absolute; z-index: 6; top: 12px; left: 14px; display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: color-mix(in srgb, var(--raise) 92%, transparent); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); backdrop-filter: blur(6px); font-size: 13px; max-width: calc(100% - 28px); overflow: hidden; }
+.bp-crumbs span { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
+.bp-crumbs i { font-style: normal; color: var(--muted); padding: 0 2px; }
+.bp-crumbs button { border: 0; background: transparent; padding: 4px 8px; border-radius: 8px; cursor: pointer; color: var(--muted); white-space: nowrap; }
+.bp-crumbs button:hover { background: var(--soft); color: var(--text); }
+.bp-crumbs button.on { color: var(--text); font-weight: 600; }
+.bp-crumbs .bp-crumb-back { font-size: 18px; line-height: 1; padding: 2px 9px 4px; color: var(--text); background: var(--soft); }
+
+/* 오른쪽 패널 (설명 중심) */
+.bp-details { line-height: 1.55; }
+.sd-title { font-size: 18px !important; }
+.sd-head { display: flex; align-items: center; gap: 12px; margin-top: 2px; }
+.sd-titles { flex: 1; min-width: 0; }
+.sd-head h2 { margin: 0 !important; font-size: 18px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: normal !important; }
+.sd-sub { font-size: 12px; color: var(--muted); }
+.sd-path { margin-top: 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-all; }
+.sd-path a { color: var(--code); text-decoration: none; }
+.sd-what { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--soft); color: var(--muted); font-size: 12.5px; }
+.sd-summary { margin: 12px 0 0; font-size: 13.5px; }
+.sd-points { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 12.5px; color: color-mix(in srgb, var(--text) 80%, var(--muted)); }
+.sd-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.sd-actions .bp-btn { margin: 0; padding: 7px 12px; }
+.bp-btn.primary { background: color-mix(in srgb, var(--code) 14%, transparent); font-weight: 600; }
+.sd-block { margin-top: 20px; }
+.sd-label { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 7px; display: flex; gap: 6px; align-items: baseline; }
+.sd-label .muted { font-weight: 400; font-family: var(--mono); font-size: 11px; }
+.sd-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.sd-links button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--raise); border-radius: 10px; padding: 4px 10px 4px 4px; cursor: pointer; font-size: 12.5px; }
+.sd-links button:hover { border-color: color-mix(in srgb, var(--code) 50%, var(--line)); }
+.sd-links .ar-icon { border-radius: 7px; }
+.sd-links .ar-icon-kind { display: none; }
+.sd-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.sd-tags span { font-size: 11.5px; padding: 2px 9px; border-radius: 99px; background: var(--soft); color: color-mix(in srgb, var(--text) 75%, var(--muted)); }
+.sd-tags.mono span { font-family: var(--mono); font-size: 11px; }
+.sd-uses, .sd-changes, .sd-files, .sd-rel, .sd-fields { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sd-uses button, .sd-changes button { display: block; width: 100%; text-align: left; border: 0; border-radius: 10px; background: var(--soft); padding: 8px 11px; cursor: pointer; font-size: 12.5px; line-height: 1.5; }
+.sd-uses button:hover, .sd-changes button:not(:disabled):hover { background: color-mix(in srgb, var(--code) 12%, var(--soft)); }
+.sd-changes button:disabled { cursor: default; }
+.sd-changes li { position: relative; }
+.sd-changes button { padding-left: 22px; }
+.sd-changes li::before { content: ''; position: absolute; left: 10px; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); z-index: 1; }
+.sd-changes li.added::before { background: var(--added); }
+.sd-changes li.removed::before { background: var(--removed); }
+.sd-changes li.changed::before { background: var(--changed); }
+.sd-changes li.warn::before { background: var(--removed); box-shadow: 0 0 0 2px color-mix(in srgb, var(--removed) 30%, transparent); }
+.sd-files { margin-top: 8px; gap: 1px; }
+.sd-files button { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; padding: 5px 6px; border-radius: 7px; cursor: pointer; text-align: left; color: var(--muted); }
+.sd-files button:hover { background: var(--soft); }
+.sd-files b { font-weight: 500; color: var(--text); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-files span { font-size: 11px; }
+.sd-rel li { display: flex; align-items: center; gap: 4px; padding-left: 9px; border-left: 2px solid var(--line); }
+.sd-rel li.diff-added { border-left-color: var(--added); }
+.sd-rel li.diff-removed { border-left-color: var(--removed); }
+.sd-rel li.diff-changed { border-left-color: var(--changed); }
+.sd-rel button { border: 0; background: transparent; padding: 2px 0; cursor: pointer; text-align: left; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-rel button:hover { color: var(--code); }
+.sd-fields { margin-top: 12px; gap: 0; }
+.sd-note { margin-top: 12px; padding: 11px 13px; border-radius: 12px; border: 1px solid color-mix(in srgb, #d97757 40%, var(--line)); background: color-mix(in srgb, #d97757 8%, var(--panel)); }
+.sd-note p { margin: 6px 0 0; font-size: 13.5px; }
+.sd-note .sd-points { margin-top: 8px; }
+.sd-note-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: #d97757; }
+.sd-spark { font-size: 12px; }
+.sd-stale { font-weight: 500; color: var(--changed); }
+.sd-more { margin-top: 16px; font-size: 12.5px; }
+.sd-more summary { cursor: pointer; color: var(--muted); font-size: 12px; list-style: none; }
+.sd-more summary::before { content: '▸ '; }
+.sd-more[open] summary::before { content: '▾ '; }
+.sd-more summary:hover { color: var(--text); }
+.sd-hint { margin: 18px 0 0; font-size: 12px; color: var(--muted); padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; }
+.sd-small { font-size: 12px; }
+.sd-more.tight { margin-top: 6px; }
+.sd-more.tight .sd-changes { margin-top: 6px; }
+.ar-card .ar-tech { flex-wrap: wrap; max-height: 21px; row-gap: 8px; }

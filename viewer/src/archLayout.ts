@@ -56,8 +56,8 @@ const LANE_GAP = 72;
 const ROW_GAP = 18;
 
 const heightOf = (role: string, n: DNode) => {
-  if (['web', 'desktop', 'mobile', 'library', 'server', 'service', 'app', 'tool'].includes(role)) return (n.meta?.tech as string[])?.length ? 112 : 88;
-  return 84;
+  if (['web', 'desktop', 'mobile', 'library', 'server', 'service', 'app', 'tool'].includes(role)) return (n.meta?.tech as string[])?.length ? 128 : 100;
+  return 74;
 };
 
 export const roleOf = (n: DNode) => String(n.meta?.role ?? (n.kind === 'store' ? 'store' : 'app'));
@@ -151,7 +151,7 @@ export function archLayout(model: Model): ArchLayout {
     for (const w of want.filter((w) => w.cx !== Infinity).sort((a, b) => a.cx - b.cx)) placedOps.push(w);
     for (const w of want.filter((w) => w.cx === Infinity)) placedOps.push(w);
     // 배포 대상은 그것을 배포하는 워크플로 옆에 오도록 한 번 더 맞춥니다
-    const OPS_W = 200;
+    const OPS_W = 212;
     const GAP = 20;
     let cursor = LANE_PAD;
     const opsCards: ArchCard[] = [];
@@ -163,13 +163,13 @@ export function archLayout(model: Model): ArchLayout {
         cx = ox.length ? ox[0].x + ox[0].width + GAP + OPS_W / 2 : cursor + OPS_W / 2;
       }
       const left = Math.max(cursor, cx - OPS_W / 2);
-      const card: ArchCard = { id: w.n.id, node: w.n, role, lane: 'ops', x: left, y: top + LANE_HEAD, width: OPS_W, height: 84 };
+      const card: ArchCard = { id: w.n.id, node: w.n, role, lane: 'ops', x: left, y: top + LANE_HEAD, width: OPS_W, height: 74 };
       opsCards.push(card);
       cursor = left + OPS_W + GAP;
     }
     cards.push(...opsCards);
     const right = Math.max(totalW, cursor - GAP + LANE_PAD);
-    lanes.push({ key: 'ops', title: '빌드와 배포', x: 0, y: top, width: right, height: LANE_HEAD + 84 + LANE_PAD });
+    lanes.push({ key: 'ops', title: '빌드와 배포', x: 0, y: top, width: right, height: LANE_HEAD + 74 + LANE_PAD });
   }
   return { cards, lanes, edges };
 }

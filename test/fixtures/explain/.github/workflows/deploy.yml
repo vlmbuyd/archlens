@@ -1,0 +1,26 @@
+name: 배포
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./gradlew test
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+  deploy:
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1

@@ -1,6 +1,6 @@
 {
   "name": "archlens",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "소스 코드에서 아키텍처와 상세 설계도를 그리고, 바뀐 설계를 실시간으로 보여 주는 도구",
   "type": "module",
   "license": "MIT",

@@ -120,7 +120,7 @@ export async function serve(opts: ServeOptions): Promise<{ url: string; close():
     };
     try {
       watcher = watch(resolve(opts.root), { recursive: true }, (_ev, name) => {
-        if (!name || IGNORE.test(String(name))) return;
+        if (!name || (IGNORE.test(String(name)) && !/\.archlens[/\\]notes\.json$/.test(String(name)))) return;
         clearTimeout(timer);
         timer = setTimeout(rebuild, 400);
       });

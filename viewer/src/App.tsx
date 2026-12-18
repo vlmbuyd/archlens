@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Layer, Model } from '../../src/shared/model';
 import { ArchPane } from './ArchPane';
 import { loadModel, subscribe } from './data';
+import { canDrill, drillLayout, findModule, type DrillCard } from './drill';
+import { DrillPane } from './DrillPane';
 import { FlowPane } from './FlowPane';
 import { ancestors, buildTree, changesView, defaultExpanded, fullView, isContainer, type Filters } from './graph';
 import { LAYER_LABEL } from './labels';
@@ -79,7 +81,8 @@ export function App() {
   const [expanded, setExpanded] = useState<Set<string>>();
   const [view, setView] = useState<View>((params.get('view') as View) ?? 'arch');
   const [mode, setMode] = useState<Mode>((params.get('mode') as Mode) ?? 'split');
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<string | undefined>(params.get('select') ?? undefined);
+  const [drill, setDrill] = useState<string[]>(params.get('drill')?.split(',').filter(Boolean) ?? []);
   const [focus, setFocus] = useState<{ id: string; nonce: number }>();
   const [query, setQuery] = useState('');
   const [direction, setDirection] = useState<'RIGHT' | 'DOWN'>('RIGHT');
@@ -170,6 +173,15 @@ export function App() {
         setSelected(rawId);
         return;
       }
+      if (rawId.includes('#')) {
+        const hit = model.explain && findModule(model, rawId);
+        if (hit) {
+          setView('arch');
+          setDrill([hit.sys, rawId]);
+          setSelected(undefined);
+          return;
+        }
+      }
       setView('detail');
       let id = rawId;
       if (!tree.parent.has(id)) {
@@ -199,6 +211,42 @@ export function App() {
     [model, reveal],
   );
 
+  const goDrill = useCallback((path: string[]) => {
+    setView('arch');
+    setDrill(path);
+    setSelected(undefined);
+  }, []);
+
+  /** 아키텍처 카드를 두 번 누르면 안으로 들어갑니다 */
+  const openArch = useCallback(
+    (id: string) => {
+      if (model && canDrill(model, id)) goDrill([id]);
+      else openInDetail(id);
+    },
+    [model, goDrill, openInDetail],
+  );
+
+  const openCard = useCallback(
+    (c: DrillCard) => {
+      if (c.drill && c.drill.join('|') !== drill.join('|')) goDrill(c.drill);
+      else if (c.open) reveal(c.open);
+      else setSelected(c.id);
+    },
+    [drill, goDrill, reveal],
+  );
+
+  const layout = useMemo(() => (model && drill.length ? drillLayout(model, drill) : undefined), [model, drill]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || (e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if (selected) setSelected(undefined);
+      else if (drill.length) setDrill((d) => d.slice(0, -1));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selected, drill.length]);
+
   const matches = useMemo(() => {
     if (!model || query.trim().length < 2) return [];
     const q = query.trim().toLowerCase();
@@ -208,7 +256,10 @@ export function App() {
   if (error) return <div className="bp-loading">{error}</div>;
   if (!model || !tree || !full) return <div className="bp-loading">설계도를 읽는 중입니다</div>;
 
-  const selectedNode = selected ? model.nodes.find((n) => n.id === selected) : undefined;
+  const inDrill = effectiveView === 'arch' && drill.length > 0 && !!layout;
+  const card = inDrill && selected ? layout!.cards.find((c) => c.id === selected) : undefined;
+  const focusId = selected ?? (inDrill ? drill[drill.length - 1] : undefined);
+  const crumbLabel = (id: string) => (id.includes('#') ? findModule(model, id)?.module.title ?? id : model.nodes.find((n) => n.id === id)?.label ?? id);
   const d = model.diff?.summary;
   const changedFiles = d ? d.nodes.added + d.nodes.removed + d.nodes.changed : 0;
   const freshFiles = model.nodes.filter((n) => n.kind === 'file' && fresh.ids.has(n.id));
@@ -243,7 +294,7 @@ export function App() {
 
         <nav className="bp-tabs">
           {hasArch && (
-            <button className={effectiveView === 'arch' ? 'on' : ''} onClick={() => setView('arch')}>
+            <button className={effectiveView === 'arch' ? 'on' : ''} onClick={() => (effectiveView === 'arch' ? goDrill([]) : setView('arch'))}>
               아키텍처
             </button>
           )}
@@ -335,8 +386,10 @@ export function App() {
 
       <main className={`bp-main view-${effectiveView} mode-${effectiveMode}`}>
         <div className="bp-panes">
-          {effectiveView === 'arch' ? (
-            <ArchPane model={model} selected={selected} fresh={fresh.ids} onSelect={setSelected} onOpen={openInDetail} />
+          {inDrill ? (
+            <DrillPane model={model} layout={layout!} pathKey={drill.join('|')} selected={selected} fresh={freshWide} onSelect={setSelected} onOpen={openCard} />
+          ) : effectiveView === 'arch' ? (
+            <ArchPane model={model} selected={selected} fresh={fresh.ids} onSelect={setSelected} onOpen={openArch} />
           ) : (
             <>
               {effectiveMode !== 'changes' && (
@@ -357,7 +410,23 @@ export function App() {
               )}
             </>
           )}
-          {effectiveView === 'arch' && <ArchLegend hasDiff={hasDiff} />}
+          {effectiveView === 'arch' && !inDrill && <ArchLegend hasDiff={hasDiff} />}
+          {inDrill && (
+            <nav className="bp-crumbs">
+              <button className="bp-crumb-back" onClick={() => setDrill((d) => d.slice(0, -1))} title="한 단계 위로">
+                ‹
+              </button>
+              <button onClick={() => goDrill([])}>전체</button>
+              {drill.map((id, i) => (
+                <span key={id}>
+                  <i>›</i>
+                  <button className={i === drill.length - 1 ? 'on' : ''} onClick={() => goDrill(drill.slice(0, i + 1))}>
+                    {crumbLabel(id)}
+                  </button>
+                </span>
+              ))}
+            </nav>
+          )}
           {fresh.ids.size > 0 && (freshFiles.length > 0 || freshArch.length > 0) && (
             <div className="bp-toast" key={fresh.at}>
               <span className="bp-pulse-dot" />
@@ -370,7 +439,18 @@ export function App() {
             </div>
           )}
         </div>
-        <Sidebar model={model} selected={selectedNode} onReveal={reveal} onOpenDetail={openInDetail} onClose={() => setSelected(undefined)} />
+        <Sidebar
+          model={model}
+          focusId={effectiveView === 'arch' ? focusId : selected}
+          explicit={!!selected}
+          card={card}
+          drill={effectiveView === 'arch' ? drill : []}
+          onReveal={reveal}
+          onSelect={setSelected}
+          onOpenDetail={openInDetail}
+          onDrill={goDrill}
+          onClose={() => setSelected(undefined)}
+        />
       </main>
     </div>
   );

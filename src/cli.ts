@@ -5,6 +5,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { exportCanvas, exportHtml } from './export';
 import { buildModel, summaryMarkdown, type BuildOptions } from './index';
 import { packageRoot } from './paths';
+import { factsOf } from './notes';
 import { serve } from './server';
 import type { Layer } from './shared/model';
 
@@ -13,6 +14,8 @@ const HELP = `archlens: 저장소의 코드, API, 인프라 설계도를 그리�
 사용법
   archlens [폴더]                 뷰어를 엽니다. 파일을 저장하면 다시 그립니다
   archlens summary [폴더]         변경 요약을 마크다운으로 출력합니다
+  archlens facts [폴더]           Claude가 설명을 쓸 때 볼 사실 목록을 JSON 으로 출력합니다
+                                  (설명은 .archlens/notes.json 에 쓰면 뷰어에 바로 보입니다)
   archlens export [폴더] -o 파일  .html  .json  .canvas(atlas, Obsidian)  .md 로 저장합니다
   archlens install-skill          Claude Code 스킬을 ~/.claude/skills/archlens 에 설치합니다
                                   (--project 를 붙이면 지금 폴더의 .claude/skills 에)
@@ -66,7 +69,7 @@ function installSkill(project: boolean) {
 
 async function main() {
   const [cmd0, ...rest] = process.argv.slice(2);
-  const commands = ['summary', 'export', 'install-skill', 'view', 'help'];
+  const commands = ['summary', 'facts', 'export', 'install-skill', 'view', 'help'];
   const cmd = commands.includes(cmd0) ? cmd0 : 'view';
   const { flags, pos } = parse(commands.includes(cmd0) ? rest : process.argv.slice(2));
   if (flags.help || cmd === 'help') return void console.log(HELP);
@@ -79,6 +82,12 @@ async function main() {
   if (cmd === 'summary') {
     const model = buildModel(buildOpts(root, flags));
     console.log(flags.json ? JSON.stringify(model, null, 2) : summaryMarkdown(model));
+    return;
+  }
+
+  if (cmd === 'facts') {
+    const model = buildModel({ ...buildOpts(root, flags), base: false });
+    console.log(JSON.stringify(factsOf(model), null, 2));
     return;
   }
 

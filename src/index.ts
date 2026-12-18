@@ -2,6 +2,7 @@ import { basename, resolve } from 'node:path';
 import { analyzeSnapshot } from './analyze';
 import { diffModels } from './diff';
 import { currentBranch, extractCommit, gitTop, hasWorkingChanges, resolveBase, revParse, shortSha } from './git';
+import { readNotes } from './notes';
 import { snapshotOf } from './scan';
 import type { Layer, Model } from './shared/model';
 
@@ -21,6 +22,13 @@ export interface BuildOptions {
 const baseCache = new Map<string, Model>();
 
 export function buildModel(opts: BuildOptions): Model {
+  const m = buildModelInner(opts);
+  // Claude가 적어 둔 설명은 지금 작업 트리에서만 읽습니다
+  if (!opts.head) m.notes = readNotes(resolve(opts.root));
+  return m;
+}
+
+function buildModelInner(opts: BuildOptions): Model {
   const root = resolve(opts.root);
   const top = gitTop(root);
   const name = basename(top ?? root);

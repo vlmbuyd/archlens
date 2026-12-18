@@ -2,6 +2,7 @@ import { Background, Controls, Handle, MarkerType, MiniMap, Position, ReactFlow,
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { Model } from '../../src/shared/model';
 import { archLayout, type ArchCard, type ArchLane } from './archLayout';
+import { NodeIcon, TechChip } from './icons';
 import { DIFF_LABEL, ROLE_LABEL } from './labels';
 
 type CardData = { card: ArchCard; dim: boolean; selected: boolean; fresh: boolean };
@@ -21,24 +22,28 @@ const handles = SIDES.flatMap(([k, p]) => [
 const CardNode = memo(({ data }: NodeProps) => {
   const { card, dim, selected, fresh } = data as unknown as CardData;
   const n = card.node;
-  const tech = ((n.meta?.tech as string[]) ?? []).slice(0, 4);
+  const tech = ((n.meta?.tech as string[]) ?? []).slice(0, 3);
   const diff = n.diff && n.diff !== 'unchanged' ? n.diff : undefined;
   const f = card.files;
   const big = card.lane === 'client' || card.lane === 'shared' || card.lane === 'core';
+  const sub = big ? ROLE_LABEL[card.role] ?? card.role : n.detail && n.detail !== ROLE_LABEL[card.role] ? n.detail : ROLE_LABEL[card.role];
   return (
-    <div className={`ar-card role-${card.role} lane-${card.lane} ${diff ? `diff-${diff}` : ''} ${dim ? 'dim' : ''} ${selected ? 'selected' : ''} ${fresh ? 'fresh' : ''}`}>
+    <div className={`ar-card role-${card.role} lane-${card.lane} ${big ? 'big' : 'small'} ${diff ? `diff-${diff}` : ''} ${dim ? 'dim' : ''} ${selected ? 'selected' : ''} ${fresh ? 'fresh' : ''}`}>
       {handles}
       <div className="ar-head">
-        <span className="ar-role">{ROLE_LABEL[card.role] ?? card.role}</span>
+        <NodeIcon node={n} size={big ? 38 : 34} />
+        <div className="ar-titles">
+          <div className="ar-name" title={n.label}>{n.label}</div>
+          <div className="ar-role">{sub}</div>
+        </div>
         {diff && <span className={`bp-diff-tag ${diff}`}>{DIFF_LABEL[diff]}</span>}
       </div>
-      <div className="ar-name" title={n.label}>{n.label}</div>
       {big && tech.length > 0 && (
         <div className="ar-tech">
-          {tech.map((t) => <span key={t}>{t}</span>)}
+          {tech.map((t) => <TechChip key={t} name={t} />)}
         </div>
       )}
-      {big ? (
+      {big && (
         <div className="ar-foot">
           <span>{Number(n.meta?.files ?? 0) > 0 ? `파일 ${n.meta?.files}개` : ''}</span>
           {f && (
@@ -49,8 +54,6 @@ const CardNode = memo(({ data }: NodeProps) => {
             </span>
           )}
         </div>
-      ) : (
-        n.detail && n.detail !== ROLE_LABEL[card.role] && <div className="ar-detail">{n.detail}</div>
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import { analyzeJsImports, createResolver } from './analyzers/code-js';
 import { analyzeJvm, analyzePython } from './analyzers/code-jvm-py';
 import { analyzeInfra } from './analyzers/infra';
 import { analyzeArch } from './analyzers/arch';
+import { analyzeExplain } from './analyzers/explain';
 import { isCodeFile, isConfigFile, isTestFile } from './analyzers/lang';
 import type { Snapshot } from './scan';
 import { sha1 } from './shared/fsutil';
@@ -61,6 +62,7 @@ export function analyzeSnapshot(snap: Snapshot, opts: AnalyzeOptions): Model {
   }
   if (layers.has('infra') || layers.has('arch')) analyzeInfra(snap, b);
   if (layers.has('arch')) analyzeArch(snap, b, opts.name);
+  const explained = layers.has('arch') ? analyzeExplain(snap, b) : undefined;
 
   const nodes = [...b.nodes.values()];
   const edges = [...b.edges.values()].filter((e) => b.nodes.has(e.source) && b.nodes.has(e.target));
@@ -81,5 +83,7 @@ export function analyzeSnapshot(snap: Snapshot, opts: AnalyzeOptions): Model {
       infra: nodes.filter((n) => n.layer === 'infra' && n.kind !== 'group').length,
       arch: nodes.filter((n) => n.layer === 'arch').length,
     },
+    explain: explained?.explain,
+    overview: explained?.overview,
   };
 }

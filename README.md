@@ -51,7 +51,23 @@ package.json, Gradle, pyproject, docker-compose, GitHub Actions, Terraform을 �
 | 외부 서비스 | 코드가 부르는 외부 API, Stripe, Sentry, Firebase, OpenAI 같은 SDK |
 | 빌드와 배포 | GitHub Actions 워크플로, 배포 대상, 클라우드(Terraform) |
 
-선은 프론트에서 서버로 가는 API 호출, 패키지 사이 코드 사용, 데이터 접근, 빌드와 배포를 나타냅니다. 카드를 누르면 오른쪽에 연결이 보이고, **상세 설계도에서 보기**로 안쪽 파일까지 들어갈 수 있습니다.
+선은 프론트에서 서버로 가는 API 호출, 패키지 사이 코드 사용, 데이터 접근, 빌드와 배포를 나타냅니다. 카드마다 기술 로고(React, Spring Boot, MySQL, Redis, GitHub Actions 등 80여 개)와 종류별 색이 붙어 한눈에 구분됩니다.
+
+### 안으로 들어가 보기
+
+카드를 한 번 누르면 오른쪽에 쉬운 말 설명이 나오고, 두 번 누르면 안으로 들어갑니다. 왼쪽 위 경로(전체 > backend > 댓글)로 언제든 돌아올 수 있습니다.
+
+| 들어간 곳 | 보이는 것 |
+| --- | --- |
+| 서버, 앱 | 기능(폴더)별 카드와 각 기능이 하는 일, 부르는 쪽과 쓰는 데이터 |
+| 기능 | 입구, 처리, 저장과 형식 순서로 놓인 파일과 파일마다 하는 일 |
+| MySQL 같은 DB | 쓰는 곳과 쓰는 방식, 안에 있는 표와 칸(칸 뜻을 쉬운 말로) |
+| Redis | 어떤 기능이 캐시, 카운터, 순위표, 잠금 등 무엇으로 쓰는지와 그 뜻 |
+| CI | 언제 도는지, 단계 순서, 빌드하는 코드와 배포하는 곳 |
+
+![Redis 안으로 들어간 화면](docs/drill-redis.png)
+
+설명 문장은 정적 분석으로 만듭니다. Claude Code 스킬이 `archlens facts`로 사실 목록을 보고 `.archlens/notes.json`에 더 정확한 설명을 써 두면, 뷰어가 그 설명을 "Claude 설명"으로 먼저 보여 줍니다. 코드가 바뀌어 설명이 오래되면 그렇다고 알려 줍니다.
 
 ### 상세 설계도
 
@@ -78,6 +94,7 @@ package.json, Gradle, pyproject, docker-compose, GitHub Actions, Terraform을 �
 ```bash
 archlens                    # 지금 폴더의 설계도를 브라우저로 엽니다
 archlens summary            # 아키텍처와 변경 요약을 마크다운으로 출력합니다
+archlens facts              # Claude가 설명을 쓸 때 볼 사실 목록 (JSON)
 archlens export -o a.html   # 서버 없이 열리는 HTML 한 장
 archlens export -o a.canvas # atlas, Obsidian 에서 여는 JSON Canvas
 archlens --base develop     # 비교 기준 바꾸기
