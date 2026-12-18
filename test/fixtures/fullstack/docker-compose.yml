@@ -1,0 +1,16 @@
+services:
+  frontend:
+    build: ./frontend
+    ports: ["80:80"]
+    depends_on: [backend]
+  backend:
+    build:
+      context: ./backend
+    ports: ["8080:8080"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/knot
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mysql:8.4

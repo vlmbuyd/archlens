@@ -1,0 +1,5 @@
+{
+  // Vite 템플릿처럼 주석이 있어도 읽혀야 합니다
+  "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["src/*"] }, "jsx": "react-jsx" },
+  "include": ["src"]
+}

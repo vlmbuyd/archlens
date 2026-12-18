@@ -1,0 +1,47 @@
+{
+  "name": "archlens",
+  "version": "0.1.0",
+  "description": "저장소를 읽어 코드, API, 인프라 설계도를 그리고 변경 사항을 함께 보여 주는 도구",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "archlens": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skill"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build:viewer && npm run build:cli",
+    "build:cli": "tsup",
+    "build:viewer": "vite build --config viewer/vite.config.ts",
+    "dev:viewer": "vite --config viewer/vite.config.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p viewer/tsconfig.json --noEmit",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "typescript": "~5.9.3",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "@xyflow/react": "^12.12.1",
+    "elkjs": "^0.12.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsup": "^8.5.1",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vlmbuyd/archlens.git"
+  }
+}
